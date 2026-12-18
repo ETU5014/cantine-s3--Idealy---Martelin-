@@ -256,4 +256,119 @@ Flight::route('POST /reserver', function () {
     ]);
 });
 
+
+// T6 : Route pour annuler une réservation.
+Flight::route('POST /annuler/@id', function ($id) {
+
+    $pdo = Database::connexion();
+
+    // 1. Récupérer la date du jour envoyée par le formulaire.
+    $donnees = Flight::request()->data->getData();
+    $dateJour = trim((string) ($donnees['date_jour'] ?? ''));
+
+    $message = '';
+    $type = 'erreur';
+
+    // 2. Rechercher la réservation.
+    $requete = $pdo->prepare(
+        'SELECT * FROM reservations WHERE id = :id'
+    );
+    $requete->execute([':id' => $id]);
+
+    $reservation = $requete->fetch();
+
+    // R8 : Refuser une réservation inexistante.
+    if (!$reservation) {
+        $message = 'R8 : Réservation introuvable.';
+    }
+
+    // R8 : Refuser une réservation déjà annulée.
+    elseif ($reservation['statut'] === 'annulee') {
+        $message = 'R8 : Cette réservation est déjà annulée.';
+    }
+
+    // Vérifier que la date du jour est valide.
+    elseif (
+        preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateJour) !== 1
+        || !checkdate(
+            (int) substr($dateJour, 5, 2),
+            (int) substr($dateJour, 8, 2),
+            (int) substr($dateJour, 0, 4)
+        )
+    ) {
+        $message = 'R8 : La date du jour est invalide.';
+    }
+
+    // R8 : Refuser une réservation déjà commencée.
+    elseif ($dateJour >= $reservation['date_debut']) {
+        $message = 'R8 : Cette réservation a déjà commencé.';
+    }
+
+    else {
+
+        // 3. Calculer le nombre de jours avant le début.
+        $dateActuelle = new DateTimeImmutable(
+            $dateJour,
+            new DateTimeZone('UTC')
+        );
+
+        $dateDebut = new DateTimeImmutable(
+            $reservation['date_debut'],
+            new DateTimeZone('UTC')
+        );
+
+        $joursAvant = $dateActuelle->diff($dateDebut)->days;
+
+        // 4. Calculer le remboursement selon R8.
+        $montant = (int) $reservation['montant'];
+
+        if ($joursAvant >= 7) {
+            $remboursement = $montant;
+        }
+        elseif ($joursAvant >= 3) {
+            $remboursement = intdiv($montant, 2);
+        }
+        else {
+            $remboursement = 0;
+        }
+
+        // 5. Enregistrer l'annulation sans modifier le montant initial.
+        $requete = $pdo->prepare(
+            'UPDATE reservations
+             SET statut = :statut,
+                 date_annulation = :date_annulation,
+                 remboursement = :remboursement
+             WHERE id = :id'
+        );
+
+        $requete->execute([
+            ':statut' => 'annulee',
+            ':date_annulation' => $dateJour,
+            ':remboursement' => $remboursement,
+            ':id' => $id
+        ]);
+
+        $message = 'Annulation effectuée. Remboursement : '
+            . number_format($remboursement, 0, ',', ' ') . ' Ar';
+
+        $type = 'succes';
+    }
+
+    // 6. Réafficher la page avec les réservations actualisées.
+    Flight::render('accueil', [
+        'reservations' => $pdo->query(
+            'SELECT * FROM reservations ORDER BY date_debut, id'
+        )->fetchAll(),
+
+        'menus' => $pdo->query(
+            'SELECT code, libelle, prix FROM menus ORDER BY prix'
+        )->fetchAll(),
+
+        'message' => $message,
+        'type' => $type,
+        'saisie' => [],
+        'dateJour' => $dateJour
+    ]);
+});
+
 Flight::start();
