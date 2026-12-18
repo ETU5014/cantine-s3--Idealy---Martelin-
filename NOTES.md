@@ -88,12 +88,12 @@ Cherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis 
 
 ### Niveau 1
 
-1. On utilise des nombres entiers pour éviter les erreurs de calcul avec les nombres à virgule.
-2. On garde la réservation pour conserver son historique et connaître son ancien montant.
-3. On passe la date en paramètre pour pouvoir tester avec une date fixe, sans dépendre de la date de l'ordinateur.
+1. Les contrôles du navigateur peuvent être contournés ou désactivés. Un utilisateur peut envoyer directement des valeurs incorrectes au serveur. Il faut donc vérifier les données en PHP avant de les enregistrer.
+2. Cette règle est appliquée dans la requête SQL de disponibilité, qui compte uniquement les réservations ayant le statut `confirmee`. Si on l'oubliait, les réservations annulées continueraient à occuper des places inutilement.
+3. Un ordre fixe permet d'afficher uniquement la première erreur rencontrée. Par exemple, un formulaire avec un nom vide et une date invalide affiche d'abord l'erreur R1, car R1 est vérifiée avant R2.
 
 ### Niveau 2
 
-1. 
-2. 
-3. 
+1. On utilise des nombres entiers pour représenter les montants en Ariary, car les nombres à virgule peuvent provoquer des erreurs de précision dans les calculs. Les entiers permettent d'effectuer les calculs et les arrondis sans imprécision.
+2. On conserve une réservation annulée pour garder son historique, notamment le client, les dates et le montant initial. On peut également enregistrer la date d'annulation et le remboursement. Une réservation annulée ne doit plus être comptée dans la capacité disponible.
+3. On transmet `dateJour` en paramètre pour rendre les tests reproductibles. Ainsi, les mêmes données donnent le même résultat, indépendamment de la date réelle et du réglage horaire de l'ordinateur. 

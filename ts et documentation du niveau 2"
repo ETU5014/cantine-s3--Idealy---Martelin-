@@ -1,0 +1,96 @@
+[1mdiff --git a/NOTES.md b/NOTES.md[m
+[1mindex ee8052d..210d7d5 100644[m
+[1m--- a/NOTES.md[m
+[1m+++ b/NOTES.md[m
+[36m@@ -88,12 +88,12 @@[m [mCherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis[m
+ [m
+ ### Niveau 1[m
+ [m
+[31m-1. On utilise des nombres entiers pour éviter les erreurs de calcul avec les nombres à virgule.[m
+[31m-2. On garde la réservation pour conserver son historique et connaître son ancien montant.[m
+[31m-3. On passe la date en paramètre pour pouvoir tester avec une date fixe, sans dépendre de la date de l'ordinateur.[m
+[32m+[m[32m1. Les contrôles du navigateur peuvent être contournés ou désactivés. Un utilisateur peut envoyer directement des valeurs incorrectes au serveur. Il faut donc vérifier les données en PHP avant de les enregistrer.[m
+[32m+[m[32m2. Cette règle est appliquée dans la requête SQL de disponibilité, qui compte uniquement les réservations ayant le statut `confirmee`. Si on l'oubliait, les réservations annulées continueraient à occuper des places inutilement.[m
+[32m+[m[32m3. Un ordre fixe permet d'afficher uniquement la première erreur rencontrée. Par exemple, un formulaire avec un nom vide et une date invalide affiche d'abord l'erreur R1, car R1 est vérifiée avant R2.[m
+ [m
+ ### Niveau 2[m
+ [m
+[31m-1. [m
+[31m-2. [m
+[31m-3. [m
+[32m+[m[32m1. On utilise des nombres entiers pour représenter les montants en Ariary, car les nombres à virgule peuvent provoquer des erreurs de précision dans les calculs. Les entiers permettent d'effectuer les calculs et les arrondis sans imprécision.[m
+[32m+[m[32m2. On conserve une réservation annulée pour garder son historique, notamment le client, les dates et le montant initial. On peut également enregistrer la date d'annulation et le remboursement. Une réservation annulée ne doit plus être comptée dans la capacité disponible.[m
+[32m+[m[32m3. On transmet `dateJour` en paramètre pour rendre les tests reproductibles. Ainsi, les mêmes données donnent le même résultat, indépendamment de la date réelle et du réglage horaire de l'ordinateur.[m[41m [m
+[1mdiff --git a/journal/journal-ETU5025.md b/journal/journal-ETU5025.md[m
+[1mnew file mode 100644[m
+[1mindex 0000000..6bd9d09[m
+[1m--- /dev/null[m
+[1m+++ b/journal/journal-ETU5025.md[m
+[36m@@ -0,0 +1,29 @@[m
+[32m+[m[32m# Journal de travail : ETU5025[m
+[32m+[m
+[32m+[m[32m> Copiez ce fichier dans `journal/` sous le nom `journal-ETU<numéro>.md` (avec votre numéro d'étudiant), puis remplissez-le au fil du travail.[m
+[32m+[m
+[32m+[m[32m- **Nom et prénom** : DESY-Tam Martelin[m[41m [m
+[32m+[m[32m- **Numéro d'étudiant** : ETU5025[m
+[32m+[m[32m- **Rôle dans le binôme** : A[m
+[32m+[m[32m- **Dépôt** : https://github.com/ETU5014/cantine-s3--Idealy---Martelin-.git[m
+[32m+[m[32m- **Binôme** : ETU5014-ETU5025[m
+[32m+[m
+[32m+[m[32m## Journal des tâches[m
+[32m+[m
+[32m+[m[32mUne ligne par tâche (ou par correction importante).[m
+[32m+[m
+[32m+[m[32m| Date | Tâche | Hash du commit | Jeux d'essai vérifiés (numéros) | Relecture croisée (qui a relu, remarque) |[m
+[32m+[m[32m|---|---|---|---|---|[m
+[32m+[m[32m| 18/12/2026 | T1 : création de la route POST /reserver. | d7356b5 | Réservation valide enregistrée. | À relire par ETU5014. |[m
+[32m+[m[32m| 18/12/2026 | T2 : validation des règles R1 et R2 (client, couverts, menu et dates). | ce7f6bc | Test manuel : R1.1 refusé correctement. |[m
+[32m+[m[32m| | | | | |[m
+[32m+[m
+[32m+[m[32m## Difficultés rencontrées[m
+[32m+[m
+[32m+[m[32mLors de cette première tâche, il a fallu comprendre comment récupérer les données envoyées par le formulaire avec FlightPHP et comment les enregistrer dans la base SQLite. La route a ensuite été testée et le message de confirmation s'est affiché correctement. Aucune difficulté bloquante n'a été rencontrée pendant ce premier test.Difficulté lors du push de T2 : le dépôt distant contenait de nouveaux commits du binôme. Solution : récupérer les modifications avec `git pull --rebase origin main` avant de refaire le push.[m
+[32m+[m
+[32m+[m[32m## Apprentissages[m
+[32m+[m
+[32m+[m[32mJ'ai appris comment créer une route POST avec FlightPHP pour recevoir les informations d'un formulaire. J'ai également travaillé avec PDO et une requête préparée pour insérer les informations dans SQLite. J'ai compris qu'après l'enregistrement, il faut réafficher la page avec les données actualisées et un message de résultat.[m
+[32m+[m[32mJ'ai appris à valider les données du formulaire avant leur insertion dans SQLite.[m
+[32m+[m[32mJ'ai compris l'importance de vérifier les règles métier et de synchroniser les commits avec ceux du binôme.[m
+\ No newline at end of file[m
+[1mdiff --git a/journal/journal-ia-ETU5025.md b/journal/journal-ia-ETU5025.md[m
+[1mnew file mode 100644[m
+[1mindex 0000000..4a6d230[m
+[1m--- /dev/null[m
+[1m+++ b/journal/journal-ia-ETU5025.md[m
+[36m@@ -0,0 +1,24 @@[m
+[32m+[m[32m# Journal IA : ETU5025[m
+[32m+[m
+[32m+[m[32m> Copiez ce fichier dans `journal/` sous le nom `journal-ia-ETU<numéro>.md`.[m
+[32m+[m[32m> L'IA est autorisée **à condition d'être déclarée ici**. Un usage non déclaré est sanctionné par une note négative.[m
+[32m+[m[32m> Aucun usage d'IA ? Écrivez « Aucun usage d'IA » dans la section ci-dessous et gardez le fichier.[m
+[32m+[m
+[32m+[m[32m- **Nom et prénom** : DESY-Tam Martelin[m
+[32m+[m[32m- **Numéro d'étudiant** : ETU5025[m
+[32m+[m
+[32m+[m[32m## Usages de l'IA[m
+[32m+[m
+[32m+[m[32mUne ligne par demande.[m
+[32m+[m
+[32m+[m[32m| N° | Date | Outil | Demande (résumé) | Réponse : gardée, modifiée ou rejetée (pourquoi) | Vérification faite | Hash du commit |[m
+[32m+[m[32m|---|---|---|---|---|---|---|[m
+[32m+[m[32m| 1 | 18/12/2026 | ChatGPT | Vérifier si la répartition de toutes les tâches du projet respecte les consignes de ENONCE.md. | Modifiée : la répartition proposée a été utilisée comme base, puis comparée aux consignes officielles. |Comparaison avec les tâches et les responsabilités indiquées dans ENONCE.md. | À compléte |[m
+[32m+[m[32m| 2 | 18/12/2026 | chatGPT | Demander de l'aide pour créer la route POST /reserver (T1), avec les explications et les modifications à apporter dans public/index.php. | Gardée et adaptée : le code proposé a été ajouté au fichier existant sans remplacer la route GET /. | Test manuel dans le navigateur : le message « Réservation enregistrée avec succès. » s'est affiché. | À compléter |[m
+[32m+[m[32m| 3 | 18/12/2026 | ChatGPT | Aide à la création de la route POST /annuler/@id (T6). | Gardée et adaptée. | Syntaxe PHP vérifiée et trois remboursements testés. | dfceac7 |[m
+[32m+[m
+[32m+[m[32m## Bilan personnel[m
+[32m+[m
+[32m+[m[32m- Une réponse de l'IA que j'ai trouvée fausse ou incomplète, et comment je l'ai vu :La répartition des tâches proposée par l'IA doit encore être vérifiée avec les consignes officielles de ENONCE.md. Je dois comparer chaque tâche avec le document avant de commencer le développement.[m
+[32m+[m[32m- Une partie de mon code que je sais expliquer sans l'aide de l'IA :À compléter après le développement de ma première tâche (T1). Je présenterai une partie du code que j'ai personnellement écrite et que je suis capable d'expliquer[m
+[32m+[m[32mJ'ai appris à calculer un remboursement selon le nombre de jours avant une réservation. J'ai aussi appris à conserver le montant initial lors de l'annulation.[m
+\ No newline at end of file[m
+[1mdiff --git a/modeles/journal-ia-modele<ETU5025>.md b/modeles/journal-ia-modele<ETU5025>.md[m
+[1mindex 324f1a5..57f3727 100644[m
+[1m--- a/modeles/journal-ia-modele<ETU5025>.md[m
+[1m+++ b/modeles/journal-ia-modele<ETU5025>.md[m
+[36m@@ -16,6 +16,7 @@[m [mUne ligne par demande.[m
+ | 1 | 18/12/2026 | ChatGPT | Vérifier si la répartition de toutes les tâches du projet respecte les consignes de ENONCE.md. | Modifiée : la répartit

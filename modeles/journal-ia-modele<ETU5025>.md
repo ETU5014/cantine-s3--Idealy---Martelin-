@@ -16,6 +16,7 @@ Une ligne par demande.
 | 1 | 18/12/2026 | ChatGPT | Vérifier si la répartition de toutes les tâches du projet respecte les consignes de ENONCE.md. | Modifiée : la répartition proposée a été utilisée comme base, puis comparée aux consignes officielles. |Comparaison avec les tâches et les responsabilités indiquées dans ENONCE.md. | À compléte |
 | 2 | 18/12/2026 | chatGPT | Demander de l'aide pour créer la route POST /reserver (T1), avec les explications et les modifications à apporter dans public/index.php. | Gardée et adaptée : le code proposé a été ajouté au fichier existant sans remplacer la route GET /. | Test manuel dans le navigateur : le message « Réservation enregistrée avec succès. » s'est affiché. | À compléter |
 | 3 | 18/12/2026 | ChatGPT | Aide à la création de la route POST /annuler/@id (T6). | Gardée et adaptée. | Syntaxe PHP vérifiée et trois remboursements testés. | dfceac7 |
+| 4 | 18/12/2026 | ChatGPT | Préparer un script PHP pour tester les 24 cas officiels du Niveau 1. | Gardée et exécutée. | N1-01 à N1-24 : 24/24 réussis. | À renseigner après commit T4 |
 
 ## Bilan personnel
 

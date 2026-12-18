@@ -16,7 +16,8 @@ Une ligne par tâche (ou par correction importante).
 |---|---|---|---|---|
 | 18/12/2026 | T1 : création de la route POST /reserver. | d7356b5 | Réservation valide enregistrée. | À relire par ETU5014. |
 | 18/12/2026 | T2 : validation des règles R1 et R2 (client, couverts, menu et dates). | ce7f6bc | Test manuel : R1.1 refusé correctement. |
-| | | | | |
+| 18/12/2026 | T4 : tests de niveau 1. | À renseigner après commit T4 | N1-01 à N1-24 : 24/24 réussis. | Relecture croisée à confirmer avec ETU5014. |
+
 
 ## Difficultés rencontrées
 
