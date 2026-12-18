@@ -4,12 +4,12 @@
 
 | | Nom et prénom | Numéro d'étudiant | Identifiant GitHub ou GitLab |
 |---|---|---|---|
-| Étudiant A | | ETU | |
-| Étudiant B | | ETU | |
+| Étudiant A | DESY-Tam Martelin| ETU | 5025|
+| Étudiant B | ANDRIANARINIAVO Tojotiana Idéalinirina| ETU |5014 |
 
 Adresse du dépôt public : 
 
----
+--- https://github.com/ETU5014/cantine-s3--Idealy---Martelin-.git 
 
 ## Aide-mémoire
 
@@ -88,9 +88,9 @@ Cherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis 
 
 ### Niveau 1
 
-1. 
-2. 
-3. 
+1. On utilise des nombres entiers pour éviter les erreurs de calcul avec les nombres à virgule.
+2. On garde la réservation pour conserver son historique et connaître son ancien montant.
+3. On passe la date en paramètre pour pouvoir tester avec une date fixe, sans dépendre de la date de l'ordinateur.
 
 ### Niveau 2
 
