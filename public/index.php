@@ -5,6 +5,7 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use App\Database;
+use App\Disponibilite;
 
 Flight::set('flight.views.path', __DIR__ . '/../views');
 
@@ -15,9 +16,9 @@ Flight::route('GET /', function () {
     Flight::render('accueil', [
         'reservations' => $pdo->query('SELECT * FROM reservations ORDER BY date_debut, id')->fetchAll(),
         'menus' => $pdo->query('SELECT code, libelle, prix FROM menus ORDER BY prix')->fetchAll(),
-        'message' => null,        // texte affiché en haut de page
-        'type' => 'succes',       // 'succes' ou 'erreur'
-        'saisie' => [],           // valeurs à remettre dans le formulaire
+        'message' => null,
+        'type' => 'succes',
+        'saisie' => [],
         'dateJour' => '2026-03-02',
     ]);
 });
@@ -35,6 +36,32 @@ Flight::route('POST /reserver', function () {
     $dateDebut = $donnees['date_debut'] ?? '';
     $dateFin = $donnees['date_fin'] ?? '';
     $dateJour = $donnees['date_jour'] ?? '';
+
+    // Vérification R3 : réservation au moins 2 jours à l'avance.
+    if (!Disponibilite::verifierR3($dateDebut, $dateJour)) {
+        Flight::render('accueil', [
+            'reservations' => $pdo->query('SELECT * FROM reservations ORDER BY date_debut, id')->fetchAll(),
+            'menus' => $pdo->query('SELECT code, libelle, prix FROM menus ORDER BY prix')->fetchAll(),
+            'message' => 'R3 : la réservation doit être faite au moins 2 jours à l’avance.',
+            'type' => 'erreur',
+            'saisie' => $donnees,
+            'dateJour' => $dateJour
+        ]);
+        return;
+    }
+
+    // Vérification R4 : capacité maximale de 120 couverts.
+    if (!Disponibilite::verifierR4($pdo, $dateDebut, $dateFin, (int) $couverts)) {
+        Flight::render('accueil', [
+            'reservations' => $pdo->query('SELECT * FROM reservations ORDER BY date_debut, id')->fetchAll(),
+            'menus' => $pdo->query('SELECT code, libelle, prix FROM menus ORDER BY prix')->fetchAll(),
+            'message' => 'R4 : la capacité maximale de 120 couverts est dépassée.',
+            'type' => 'erreur',
+            'saisie' => $donnees,
+            'dateJour' => $dateJour
+        ]);
+        return;
+    }
 
     // 2. Préparer l'insertion de la réservation.
     $requete = $pdo->prepare(
@@ -73,6 +100,5 @@ Flight::route('POST /reserver', function () {
         'dateJour' => $dateJour
     ]);
 });
-
 
 Flight::start();
