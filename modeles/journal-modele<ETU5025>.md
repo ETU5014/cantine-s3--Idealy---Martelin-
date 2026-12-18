@@ -14,14 +14,16 @@ Une ligne par tâche (ou par correction importante).
 
 | Date | Tâche | Hash du commit | Jeux d'essai vérifiés (numéros) | Relecture croisée (qui a relu, remarque) |
 |---|---|---|---|---|
-| 18/12/2026 | T1 – Création de la route POST /reserver : récupération des données du formulaire, insertion dans SQLite avec montant 0 et statut confirmee, affichage du message de résultat. | À compléter après le commit | Test manuel : réservation valide, message « Réservation enregistrée avec succès. » affiché. Aucun numéro officiel N1 validé à ce stade. | À faire par ETU5014 : vérifier la route et l'enregistrement. |
-| | | | | |
+| 18/12/2026 | T1 : création de la route POST /reserver. | d7356b5 | Réservation valide enregistrée. | À relire par ETU5014. |
+| 18/12/2026 | T2 : validation des règles R1 et R2 (client, couverts, menu et dates). | ce7f6bc | Test manuel : R1.1 refusé correctement. |
 | | | | | |
 
 ## Difficultés rencontrées
 
-Lors de cette première tâche, il a fallu comprendre comment récupérer les données envoyées par le formulaire avec FlightPHP et comment les enregistrer dans la base SQLite. La route a ensuite été testée et le message de confirmation s'est affiché correctement. Aucune difficulté bloquante n'a été rencontrée pendant ce premier test.
+Lors de cette première tâche, il a fallu comprendre comment récupérer les données envoyées par le formulaire avec FlightPHP et comment les enregistrer dans la base SQLite. La route a ensuite été testée et le message de confirmation s'est affiché correctement. Aucune difficulté bloquante n'a été rencontrée pendant ce premier test.Difficulté lors du push de T2 : le dépôt distant contenait de nouveaux commits du binôme. Solution : récupérer les modifications avec `git pull --rebase origin main` avant de refaire le push.
 
 ## Apprentissages
 
 J'ai appris comment créer une route POST avec FlightPHP pour recevoir les informations d'un formulaire. J'ai également travaillé avec PDO et une requête préparée pour insérer les informations dans SQLite. J'ai compris qu'après l'enregistrement, il faut réafficher la page avec les données actualisées et un message de résultat.
+J'ai appris à valider les données du formulaire avant leur insertion dans SQLite.
+J'ai compris l'importance de vérifier les règles métier et de synchroniser les commits avec ceux du binôme.
