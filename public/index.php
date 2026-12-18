@@ -6,28 +6,36 @@ require __DIR__ . '/../vendor/autoload.php';
 
 use App\Database;
 use App\Disponibilite;
+use App\Tarification;
 
 Flight::set('flight.views.path', __DIR__ . '/../views');
 
-// Page d'accueil : formulaire de réservation et liste des réservations.
+// Page d'accueil : formulaire et liste des réservations.
 Flight::route('GET /', function () {
     $pdo = Database::connexion();
 
     Flight::render('accueil', [
-        'reservations' => $pdo->query('SELECT * FROM reservations ORDER BY date_debut, id')->fetchAll(),
-        'menus' => $pdo->query('SELECT code, libelle, prix FROM menus ORDER BY prix')->fetchAll(),
+        'reservations' => $pdo->query(
+            'SELECT * FROM reservations ORDER BY date_debut, id'
+        )->fetchAll(),
+
+        'menus' => $pdo->query(
+            'SELECT code, libelle, prix FROM menus ORDER BY prix'
+        )->fetchAll(),
+
         'message' => null,
         'type' => 'succes',
         'saisie' => [],
-        'dateJour' => '2026-03-02',
+        'dateJour' => '2026-03-02'
     ]);
 });
 
-// T1 : Route pour enregistrer une réservation.
+// T1 + T2 + T3 + T5 : enregistrer une réservation.
 Flight::route('POST /reserver', function () {
+
     $pdo = Database::connexion();
 
-    // 1. Récupérer les données envoyées par le formulaire.
+    // 1. Récupérer les données du formulaire.
     $donnees = Flight::request()->data->getData();
 
     $client = trim((string) ($donnees['client'] ?? ''));
@@ -37,69 +45,48 @@ Flight::route('POST /reserver', function () {
     $dateFin = trim((string) ($donnees['date_fin'] ?? ''));
     $dateJour = $donnees['date_jour'] ?? '';
 
-    // Vérification R3 : réservation au moins 2 jours à l'avance.
-    if (!Disponibilite::verifierR3($dateDebut, $dateJour)) {
-        Flight::render('accueil', [
-            'reservations' => $pdo->query('SELECT * FROM reservations ORDER BY date_debut, id')->fetchAll(),
-            'menus' => $pdo->query('SELECT code, libelle, prix FROM menus ORDER BY prix')->fetchAll(),
-            'message' => 'R3 : la réservation doit être faite au moins 2 jours à l’avance.',
-            'type' => 'erreur',
-            'saisie' => $donnees,
-            'dateJour' => $dateJour
-        ]);
-        return;
-    }
-
-    // Vérification R4 : capacité maximale de 120 couverts.
-    if (!Disponibilite::verifierR4($pdo, $dateDebut, $dateFin, (int) $couverts)) {
-        Flight::render('accueil', [
-            'reservations' => $pdo->query('SELECT * FROM reservations ORDER BY date_debut, id')->fetchAll(),
-            'menus' => $pdo->query('SELECT code, libelle, prix FROM menus ORDER BY prix')->fetchAll(),
-            'message' => 'R4 : la capacité maximale de 120 couverts est dépassée.',
-            'type' => 'erreur',
-            'saisie' => $donnees,
-            'dateJour' => $dateJour
-        ]);
-        return;
-    }
-
-
     // T2 : Validation des règles R1 et R2.
     $messageErreur = '';
-    
-    // R1.1 : Le nom du client doit contenir entre 1 et 40 caractères.
-    if (mb_strlen($client, 'UTF-8') < 1 || mb_strlen($client, 'UTF-8') > 40) {
+
+    // R1.1 : Le nom doit contenir entre 1 et 40 caractères.
+    if (
+        mb_strlen($client, 'UTF-8') < 1
+        || mb_strlen($client, 'UTF-8') > 40
+    ) {
         $messageErreur = 'R1.1 : Le nom du client doit contenir entre 1 et 40 caractères.';
     }
-    
-    // R1.2 : Le nombre de couverts doit être un entier entre 1 et 50.
-    elseif (filter_var($couverts, FILTER_VALIDATE_INT) === false
+
+    // R1.2 : Le nombre de couverts doit être entre 1 et 50.
+    elseif (
+        filter_var($couverts, FILTER_VALIDATE_INT) === false
         || (int) $couverts < 1
-        || (int) $couverts > 50) {
+        || (int) $couverts > 50
+    ) {
         $messageErreur = 'R1.2 : Le nombre de couverts doit être un entier entre 1 et 50.';
     }
-    
-    // R1.3 : Le menu doit exister dans la base de données.
+
+    // R1.3 : Le menu doit exister.
     else {
         $requeteMenu = $pdo->prepare(
             'SELECT COUNT(*) FROM menus WHERE code = :menu'
         );
+
         $requeteMenu->execute([':menu' => $menu]);
-    
+
         if ((int) $requeteMenu->fetchColumn() === 0) {
             $messageErreur = 'R1.3 : Le menu sélectionné est invalide.';
         }
     }
-    
-    // R2.1 : Les deux dates doivent être au format AAAA-MM-JJ
-    // et correspondre à des dates réelles.
+
+    // R2.1 : Vérifier le format et la validité des dates.
     if ($messageErreur === '') {
+
         $formatDebut = preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateDebut) === 1;
         $formatFin = preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateFin) === 1;
-    
+
         $debutValide = false;
         $finValide = false;
-    
+
         if ($formatDebut) {
             $debutValide = checkdate(
                 (int) substr($dateDebut, 5, 2),
@@ -107,7 +94,7 @@ Flight::route('POST /reserver', function () {
                 (int) substr($dateDebut, 0, 4)
             );
         }
-    
+
         if ($formatFin) {
             $finValide = checkdate(
                 (int) substr($dateFin, 5, 2),
@@ -115,63 +102,125 @@ Flight::route('POST /reserver', function () {
                 (int) substr($dateFin, 0, 4)
             );
         }
-    
+
         if (!$debutValide || !$finValide) {
             $messageErreur = 'R2.1 : Les dates doivent être réelles et au format AAAA-MM-JJ.';
         }
     }
-    
+
     // R2.2 : La date de fin doit être supérieure ou égale à la date de début.
     if ($messageErreur === '' && $dateFin < $dateDebut) {
         $messageErreur = 'R2.2 : La date de fin ne peut pas précéder la date de début.';
     }
-    
-    // R2.3 : La durée totale ne doit pas dépasser 5 jours inclus.
+
+    // R2.3 : La réservation ne doit pas dépasser 5 jours inclus.
     if ($messageErreur === '') {
+
         $debut = new DateTimeImmutable($dateDebut, new DateTimeZone('UTC'));
         $fin = new DateTimeImmutable($dateFin, new DateTimeZone('UTC'));
-    
+
         $nombreJours = $debut->diff($fin)->days + 1;
-    
+
         if ($nombreJours > 5) {
             $messageErreur = 'R2.3 : Une réservation ne peut pas dépasser 5 jours.';
         }
     }
-    
-    // Si une règle échoue, on refuse l'insertion.
+
+    // Si une règle R1 ou R2 échoue, refuser la réservation.
     if ($messageErreur !== '') {
+
         Flight::render('accueil', [
             'reservations' => $pdo->query(
                 'SELECT * FROM reservations ORDER BY date_debut, id'
             )->fetchAll(),
+
             'menus' => $pdo->query(
                 'SELECT code, libelle, prix FROM menus ORDER BY prix'
             )->fetchAll(),
+
             'message' => $messageErreur,
             'type' => 'erreur',
-            'saisie' => [
-                'client' => $client,
-                'menu' => $menu,
-                'couverts' => $couverts,
-                'date_debut' => $dateDebut,
-                'date_fin' => $dateFin
-            ],
+            'saisie' => $donnees,
             'dateJour' => $dateJour
         ]);
-    
+
         return;
     }
-    
-    // Les données sont valides : convertir les couverts en entier.
+
+    // Les données sont valides.
     $couverts = (int) $couverts;
 
+    // T3 : Vérification R3.
+    if (!Disponibilite::verifierR3($dateDebut, $dateJour)) {
+
+        Flight::render('accueil', [
+            'reservations' => $pdo->query(
+                'SELECT * FROM reservations ORDER BY date_debut, id'
+            )->fetchAll(),
+
+            'menus' => $pdo->query(
+                'SELECT code, libelle, prix FROM menus ORDER BY prix'
+            )->fetchAll(),
+
+            'message' => 'R3 : la réservation doit être faite au moins 2 jours à l’avance.',
+            'type' => 'erreur',
+            'saisie' => $donnees,
+            'dateJour' => $dateJour
+        ]);
+
+        return;
+    }
+
+    // T3 : Vérification R4.
+    if (!Disponibilite::verifierR4(
+        $pdo,
+        $dateDebut,
+        $dateFin,
+        $couverts
+    )) {
+
+        Flight::render('accueil', [
+            'reservations' => $pdo->query(
+                'SELECT * FROM reservations ORDER BY date_debut, id'
+            )->fetchAll(),
+
+            'menus' => $pdo->query(
+                'SELECT code, libelle, prix FROM menus ORDER BY prix'
+            )->fetchAll(),
+
+            'message' => 'R4 : la capacité maximale de 120 couverts est dépassée.',
+            'type' => 'erreur',
+            'saisie' => $donnees,
+            'dateJour' => $dateJour
+        ]);
+
+        return;
+    }
+
+    // T5 : Récupérer le prix du menu.
+    $requeteMenu = $pdo->prepare(
+        'SELECT prix FROM menus WHERE code = :menu'
+    );
+
+    $requeteMenu->execute([':menu' => $menu]);
+
+    $prixMenu = (int) $requeteMenu->fetchColumn();
+
+    // T5 : Calculer le montant avec R5, R6 et R7.
+    $montant = Tarification::calculer(
+        $couverts,
+        $dateDebut,
+        $dateFin,
+        $dateJour,
+        $prixMenu
+    );
 
     // 2. Préparer l'insertion de la réservation.
     $requete = $pdo->prepare(
         'INSERT INTO reservations
         (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation)
         VALUES
-        (:client, :menu, :couverts, :date_debut, :date_fin, 0, :statut, :date_reservation)'
+        (:client, :menu, :couverts, :date_debut, :date_fin, :montant, :statut, :date_reservation)'
     );
 
     // 3. Exécuter l'insertion.
@@ -181,24 +230,27 @@ Flight::route('POST /reserver', function () {
         ':couverts' => $couverts,
         ':date_debut' => $dateDebut,
         ':date_fin' => $dateFin,
+        ':montant' => $montant,
         ':statut' => 'confirmee',
         ':date_reservation' => $dateJour
     ]);
 
     // 4. Préparer le message de résultat.
-    $message = 'Réservation enregistrée avec succès.';
-    $type = 'succes';
+    $message = 'Réservation enregistrée avec succès. Montant : '
+        . number_format($montant, 0, ',', ' ') . ' Ar';
 
     // 5. Réafficher la page avec les données actualisées.
     Flight::render('accueil', [
         'reservations' => $pdo->query(
             'SELECT * FROM reservations ORDER BY date_debut, id'
         )->fetchAll(),
+
         'menus' => $pdo->query(
             'SELECT code, libelle, prix FROM menus ORDER BY prix'
         )->fetchAll(),
+
         'message' => $message,
-        'type' => $type,
+        'type' => 'succes',
         'saisie' => [],
         'dateJour' => $dateJour
     ]);
